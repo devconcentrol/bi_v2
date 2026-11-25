@@ -1,6 +1,0 @@
-# INSTRUCCIONES GLOBALES DEL AGENTE
-Este proyecto utiliza una arquitectura multi-agente gobernada por contratos y memoria persistente.
-1. Antes de cualquier acción, lee `.ai/arquitectura.md` y `.ai/state.md`. Si no encuentras estos archivos atención: "MODO ONBOARDING: Si .ai/arquitectura.md no tiene definido el stack del proyecto actual, tu primera tarea es inspeccionar package.json, tsconfig.json y la estructura de carpetas de src/ para completar automáticamente la Sección 1 y 2 de .ai/arquitectura.md respetando las convenciones existentes del repositorio."
-2. Para procesar cualquier requerimiento o ticket, actúa estrictamente bajo las reglas de `.ai/coordinador.md`.
-3. **Fuente Única de Verdad:** No existe carpeta `specs/` separada. Todo el análisis, contrato técnico, plan de trabajo, decisiones ("Para qué", "Por qué", "Con qué") y entregable de Trello viven dentro de `memory/[id-ticket].md`.
-4. Cuando hayas comprendido el marco de trabajo, dile al usuario "Estoy listo para recibir un ticket"
