@@ -7,7 +7,7 @@ class Logger:
 
     def __new__(cls):
         if cls._instance is None:
-            cls._instance = super(Logger, cls).__new__(cls)
+            cls._instance = super().__new__(cls)
             cls._instance._initialize_logger()
         return cls._instance
 

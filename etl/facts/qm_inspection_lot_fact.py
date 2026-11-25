@@ -12,7 +12,6 @@ from sqlalchemy import (
     String,
     Table,
     insert,
-    text,
 )
 
 from etl.base_fact_etl import BaseFactETL
@@ -77,7 +76,11 @@ class QMInspectionLotFactETL(BaseFactETL):
             WHERE VDATUM = :yesterday
         """
 
-        results: pd.DataFrame = pd.read_sql(sql_get_lotes_inspeccion, con=self._con_sap, params={"yesterday": yesterday})
+        results: pd.DataFrame = pd.read_sql(
+            sql_get_lotes_inspeccion,
+            con=self._con_sap,
+            params={"yesterday": yesterday},
+        )
 
         if results.empty:
             Logger().info("No Inspection Lot data found.")
@@ -89,8 +92,12 @@ class QMInspectionLotFactETL(BaseFactETL):
         results.columns = results.columns.str.lower()
 
         # Parse Dates
-        results["vdatum"] = pd.to_datetime(results["vdatum"], format="%Y%m%d", errors="coerce").dt.date
-        results["pruefdatub"] = pd.to_datetime(results["pruefdatub"], format="%Y%m%d", errors="coerce").dt.date
+        results["vdatum"] = pd.to_datetime(
+            results["vdatum"], format="%Y%m%d", errors="coerce"
+        ).dt.date
+        results["pruefdatub"] = pd.to_datetime(
+            results["pruefdatub"], format="%Y%m%d", errors="coerce"
+        ).dt.date
 
         # Lookup Material
         material_map = self._lookup.get_material_map()
@@ -124,13 +131,19 @@ class QMInspectionLotFactETL(BaseFactETL):
         )
 
         final_cols = list(self.COLUMN_MAPPING.values())
-        insert_records = results[final_cols].where(pd.notnull(results), None).to_dict(orient="records")
+        insert_records = (
+            results[final_cols]
+            .where(pd.notnull(results), None)
+            .to_dict(orient="records")
+        )
         stmt_insert: Insert = insert(inspection_lot_table)
 
         with self._con_dw.begin() as conn:
             if insert_records:
-                Logger().info(f"Inserting {len(insert_records)} records into QM Inspection Lot Fact.")
+                Logger().info(
+                    "Inserting %s records into QM Inspection Lot Fact.",
+                    len(insert_records),
+                )
                 conn.execute(stmt_insert, insert_records)
             
             self._update_etl_info(conn, 'process_inspection_lot')
-

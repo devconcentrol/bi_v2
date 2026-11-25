@@ -56,23 +56,26 @@ class PurchasePendingOrdersFactETL(BaseFactETL):
         sql_get_purchase_orders: str = """
             WITH R AS
                 (
-                    SELECT ROW_NUMBER() OVER(PARTITION BY EBELN, EBELP ORDER BY ETENR DESC) AS NROW, EBELN, EBELP, ETENR, EINDT, MANDT, MENGE 
+                    SELECT ROW_NUMBER() OVER(
+                               PARTITION BY EBELN, EBELP ORDER BY ETENR DESC
+                           ) AS NROW,
+                           EBELN, EBELP, ETENR, EINDT, MANDT, MENGE
                     FROM SAPSR3.EKET
                 ),
             P1 AS
                 (
                     SELECT EBELN, EBELP, MANDT, BWART, 
                     CASE 
-                    	WHEN BWART IN ('101','162') THEN MENGE
-                    	ELSE -MENGE
+                        WHEN BWART IN ('101','162') THEN MENGE
+                        ELSE -MENGE
                     END AS MENGE 
                     FROM SAPSR3.EKBE 
                     WHERE BEWTP = 'E' AND BWART IN ('101','102', '161','162') 
                 ),
             P AS (
-            	SELECT EBELN, EBELP,MANDT,SUM(MENGE) AS MENGE
-            	FROM P1            	  
-            	GROUP BY EBELN, EBELP, MANDT
+                SELECT EBELN, EBELP, MANDT, SUM(MENGE) AS MENGE
+                FROM P1
+                GROUP BY EBELN, EBELP, MANDT
             ),
             K AS
                 (
@@ -82,7 +85,8 @@ class PurchasePendingOrdersFactETL(BaseFactETL):
                    DOC.EBELN as OrderNumber,
                    DOC.EBELP as PurchaseOrderLine, 
                 CASE
-                    WHEN DOC.MATNR LIKE '0%' THEN CAST(CAST(DOC.MATNR AS BIGINT) AS VARCHAR(18))
+                    WHEN DOC.MATNR LIKE '0%'
+                        THEN CAST(CAST(DOC.MATNR AS BIGINT) AS VARCHAR(18))
                     ELSE DOC.MATNR
                 END AS MATNR, 
                 DOC.MENGE AS OrderQuantity,
@@ -93,10 +97,15 @@ class PurchasePendingOrdersFactETL(BaseFactETL):
                 NULL as ReservationNumber,
                 K.LIFNR
             FROM SAPSR3.EKPO DOC
-                LEFT OUTER JOIN R ON DOC.EBELN = R.EBELN AND DOC.EBELP = R.EBELP AND DOC.MANDT = R.MANDT AND R.NROW = 1
-                LEFT OUTER JOIN P ON DOC.EBELN = P.EBELN AND DOC.EBELP = P.EBELP AND DOC.MANDT = P.MANDT 
+                LEFT OUTER JOIN R ON DOC.EBELN = R.EBELN AND DOC.EBELP = R.EBELP
+                                  AND DOC.MANDT = R.MANDT AND R.NROW = 1
+                LEFT OUTER JOIN P ON DOC.EBELN = P.EBELN AND DOC.EBELP = P.EBELP
+                                  AND DOC.MANDT = P.MANDT
                 LEFT OUTER JOIN K ON DOC.EBELN = K.EBELN AND DOC.MANDT = K.MANDT
-            WHERE DOC.MANDT = '500' AND R.MENGE > IFNULL(ABS(P.MENGE),0) AND DOC.LOEKZ <> 'L' AND DOC.ELIKZ <> 'X'
+            WHERE DOC.MANDT = '500'
+              AND R.MENGE > IFNULL(ABS(P.MENGE),0)
+              AND DOC.LOEKZ <> 'L'
+              AND DOC.ELIKZ <> 'X'
         """
 
         Logger().info("Fetching production orders from SAP...")

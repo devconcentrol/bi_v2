@@ -30,7 +30,8 @@ class NewSaleCheckerTests(unittest.TestCase):
                 "VKORG": ["1000", "1000"],
                 "VTWEG": ["10", "10"],
                 "SPART": ["10", "10"],
-                "DELIVERY_DATE": ["20261010", date(2026, 10, 15)],
+                "GOODS_ISSUE_DATE": ["20261010", date(2026, 10, 15)],
+                "DELIVERY_DATE": ["20261110", "20261115"],
                 "VBELN": ["1", "2"],
             }
         )

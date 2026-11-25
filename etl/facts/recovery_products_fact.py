@@ -74,7 +74,8 @@ class RecoveryProductsFactETL(BaseFactETL):
 
         # 3. Handle Deletion in Data Warehouse
         stmt_delete = text(
-            f"DELETE FROM {self._config.TABLE_RECOVERY_PRODUCTS_FACT} WHERE DateFact >= :cutoff_dw"
+            f"DELETE FROM {self._config.TABLE_RECOVERY_PRODUCTS_FACT} "
+            "WHERE DateFact >= :cutoff_dw"
         )
 
         if results.empty:
@@ -125,7 +126,8 @@ class RecoveryProductsFactETL(BaseFactETL):
 
         with self._con_dw.begin() as conn:
             Logger().info(
-                f"Deleting and inserting {len(insert_records)} recovery product records."
+                "Deleting and inserting %s recovery product records.",
+                len(insert_records),
             )
             conn.execute(stmt_delete, {"cutoff_dw": cutoff_dw})
             if insert_records:

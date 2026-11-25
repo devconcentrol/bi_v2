@@ -89,8 +89,7 @@ class PlannedOrdersQtyFactETL(BaseFactETL):
                 f"Dropped {len(missing_materials)} rows due to missing MaterialId."
             )
 
-        # Drop rows without MaterialId as per standard practice (unless we want to keep them with null?)
-        # extended_stock_fact drops them. planned_orders_qty_fact previous code dropped them (if material_id is None).
+        # Drop rows that could not be matched to a material.
         results = results.dropna(subset=["MaterialId"])
 
         if results.empty:
@@ -128,7 +127,8 @@ class PlannedOrdersQtyFactETL(BaseFactETL):
 
         # 6. Database Operations (Delete Today + Insert)
         stmt_delete = text(
-            f"DELETE FROM {self._config.TABLE_PLANNED_ORDERS_QTY_FACT} WHERE FactDate = CAST(GETDATE() as DATE)"
+            f"DELETE FROM {self._config.TABLE_PLANNED_ORDERS_QTY_FACT} "
+            "WHERE FactDate = CAST(GETDATE() as DATE)"
         )
 
         stmt_insert: Insert = insert(target_table)

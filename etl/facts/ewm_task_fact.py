@@ -178,7 +178,7 @@ class EWMTasksFactETL(BaseFactETL):
         # Vectorized timestamp conversion
         tz_utc = ZoneInfo("UTC")
         tz_local = ZoneInfo("Europe/Madrid")
-        # SAP timestamps are strings like '20231219205500', but may come as floats from DB
+        # SAP timestamps like '20231219205500' may arrive as floats from the DB.
         # Convert to int first to remove decimals, then to string
         dt_series = pd.to_datetime(
             ts_series.fillna(0).astype(int).astype(str),

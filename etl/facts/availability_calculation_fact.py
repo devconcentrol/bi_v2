@@ -54,9 +54,9 @@ class AvailabilityCalculationFactETL(BaseFactETL):
         today_stock_df: pd.DataFrame = pd.read_sql(sql_get_stock, con=self._con_dw)
 
         # Prepare Stock Map: MaterialId -> UnrestrictedStock
-        # We assume one row per material per plant=1000 based on the query structure (StockDate=Today)
+        # Expect one row per material at plant 1000 for today's stock.
         if not today_stock_df.empty:
-            # Handle potential duplicates if any (though query suggests unique per material/plant/date)
+            # Combine any duplicate stock rows.
             today_stock_df = today_stock_df.groupby("MaterialId")[
                 ["UnrestrictedStock"]
             ].sum()
@@ -66,7 +66,7 @@ class AvailabilityCalculationFactETL(BaseFactETL):
 
         # 3. Vectorized Stock Allocation (Identify Shortages)
         # ---------------------------------------------------------------------
-        # Logic: First Come First Served based on formatting in 'orders' (which is ORDER BY GoodsIssueDate)
+        # Allocate stock first to orders with the earliest GoodsIssueDate.
         # We calculate cumulative demand per Material.
 
         # Calculate cumulative demand per material
@@ -78,8 +78,7 @@ class AvailabilityCalculationFactETL(BaseFactETL):
         orders["AvailableStock"] = orders["MaterialId"].map(stock_map).fillna(0)
 
         # Determine if order is covered by stock
-        # Original logic: If QtyConfirmed <= RemainingStock, it is covered. Else, it goes to "ToProcess".
-        # In Vectorized terms: If CumulativeDemand <= AvailableStock, it means this order fits entirely in the initial stock block.
+        # An order is covered when cumulative demand fits in the initial stock.
         orders["CoveredByStock"] = (
             orders["CumulativeDemand"] <= orders["AvailableStock"]
         )
@@ -90,7 +89,7 @@ class AvailabilityCalculationFactETL(BaseFactETL):
             orders[~orders["CoveredByStock"]].copy().reset_index(drop=True)
         )
 
-        # Note: The original logic dropped the "covered" orders entirely from the result.
+        # Exclude covered orders from the result.
         # So we only care about `orders_to_process`.
 
         # 4. Fetch OFs (Future Supply)
@@ -164,7 +163,7 @@ class AvailabilityCalculationFactETL(BaseFactETL):
             # )
 
             # Prepare OFs DataFrame for allocation loop
-            # Columns needed: aufnr_zpa, aufnr_zsem, material_id, qty (gamng-wemng), release_date, finish_date, batch (charg), invent_location (lgort), remain_qty
+            # Keep order identifiers, dates, location and quantities for allocation.
 
             # Rename for convenience
             ofs = ofs_liberadas.rename(
@@ -189,8 +188,7 @@ class AvailabilityCalculationFactETL(BaseFactETL):
             ]
             ofs = ofs[ofs_cols].copy()
 
-            # Sort to ensure FIFO allocation matches original logic (Order by MATNR_ZPA matches material_id roughly, GLTRS matches release_date)
-            # Original SQL had ORDER BY MATNR_ZPA, GLTRS. We should maintain sort by Date.
+            # Preserve FIFO ordering by material and release date.
             ofs = ofs.sort_values(by=["material_id", "release_date"])
         else:
             ofs = pd.DataFrame(
@@ -209,7 +207,7 @@ class AvailabilityCalculationFactETL(BaseFactETL):
 
         # 5. Allocation Loop (OFs vs Remaining Demand)
         # ---------------------------------------------------------------------
-        # We must iterate here because a single supply line can split across multiple orders,
+        # A single supply line can split across multiple orders,
         # and a single order can split across multiple supply lines.
 
         insert_results = []
@@ -226,7 +224,7 @@ class AvailabilityCalculationFactETL(BaseFactETL):
             ofs_state[mat_id] = group.to_dict("records")
 
         # Iterate orders
-        # Note: orders_to_process is already sorted by GoodsIssueDate because 'orders' was sorted.
+        # orders_to_process inherits the GoodsIssueDate ordering from orders.
 
         for _, order in orders_to_process.iterrows():
             mat_id = order["MaterialId"]
@@ -264,7 +262,7 @@ class AvailabilityCalculationFactETL(BaseFactETL):
                         "OfZsem": supply_row["aufnr_zsem"],
                         "QtyOfZpa": float(
                             supply_row["qty"]
-                        ),  # Original Qty of OF? Original code used 'qty' which was calculated as gamng-wemng
+                        ),
                         "ReleaseDate": supply_row["release_date"],
                         "FinishDate": supply_row["finish_date"],
                         "BatchNumber": supply_row["batch"],

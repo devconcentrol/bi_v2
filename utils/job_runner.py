@@ -1,7 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from time import perf_counter
-from typing import Callable
 
 from utils.logger import Logger
 

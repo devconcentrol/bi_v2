@@ -52,7 +52,7 @@ class NotificationCatalogDim:
         sql_get_catalogs = """
                             SELECT KATALOGART, CODEGRUPPE, CODE, KURZTEXT
                             FROM SAPSR3.ZCON_V_NOTIFICATION_CATALOG
-                            --WHERE MODIFIEDDATE = :yesterday                            
+                            WHERE MODIFIEDDATE = :yesterday
                         """
         results: pd.DataFrame = pd.read_sql(
             sql_get_catalogs,

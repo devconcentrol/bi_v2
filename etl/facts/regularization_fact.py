@@ -35,7 +35,7 @@ class RegularizationFactETL(BaseFactETL):
         Logger().info("Processing Regularization Fact...")
 
         # Calculate start date in Python (Start of current month - 2 months)
-        # Example: If today is 2026-02-06 -> Start Month: 2026-02-01 -> -2 Months: 2025-12-01
+        # Example: 2026-02-06 -> 2026-02-01 -> 2025-12-01.
         today = pd.Timestamp.now()
         first_day_current = today.replace(day=1)
         cutoff_date = first_day_current - pd.DateOffset(months=3)
@@ -52,7 +52,7 @@ class RegularizationFactETL(BaseFactETL):
                                    USNAM_MKPF,
                                    MENGE_KG,
                                    AUFNR
-                            FROM SAPSR3.ZCON_V_REGULARIZATIONS                             
+                            FROM SAPSR3.ZCON_V_REGULARIZATIONS
                             WHERE BUDAT_MKPF >= :cutoff_date_sap
                         """
         results: pd.DataFrame = pd.read_sql(
@@ -131,7 +131,8 @@ class RegularizationFactETL(BaseFactETL):
         stmt_insert: Insert = insert(regularization_table)
 
         stmt_delete = text(
-            f"DELETE FROM {self._config.TABLE_REGULARIZATION_FACT} WHERE RegularizationDate >= :cutoff_date"
+            f"DELETE FROM {self._config.TABLE_REGULARIZATION_FACT} "
+            "WHERE RegularizationDate >= :cutoff_date"
         )
 
         with self._con_dw.begin() as conn:

@@ -111,7 +111,11 @@ class ExtendedBatchStockFactETL(BaseFactETL):
         
         # Select only relevant columns
         final_cols = list(self.COLUMN_MAPPING.values())
-        insert_records = results[final_cols].where(pd.notnull(results), None).to_dict(orient="records")
+        insert_records = (
+            results[final_cols]
+            .where(pd.notnull(results), None)
+            .to_dict(orient="records")
+        )
 
         stmt_insert_stock: Insert = insert(extended_stock_table)
 

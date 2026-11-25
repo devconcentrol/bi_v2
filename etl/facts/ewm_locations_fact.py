@@ -54,7 +54,7 @@ class EWMLocationsFactETL(BaseFactETL):
                    BTANR, --Última tarea
                    SKZUA, --Bloqueado salida de stock
                    SKZUE, --Bloqueado entrada de stock
-                   MOVED_AT, --Datetime confirmación con UTC aplicada,                   
+                   MOVED_AT, --Datetime confirmación con UTC aplicada
                    MATNR,
                    CHARG,
                    QUAN,
@@ -91,7 +91,7 @@ class EWMLocationsFactETL(BaseFactETL):
 
         # Handle MOVED_AT timestamp transformation
         # If it's already a datetime from SAP HANA, we just convert timezone.
-        # Assuming convert_sap_ts pattern if it's a string, but the comment says "Datetime confirmación".
+        # MOVED_AT is a confirmation timestamp.
         # Let's use pd.to_datetime and convert to local timezone.
         if "moved_at" in results.columns:
             moved_dt = pd.to_datetime(
@@ -99,7 +99,7 @@ class EWMLocationsFactETL(BaseFactETL):
                 format="%Y%m%d%H%M%S",
                 errors="coerce",
             ).convert_dtypes()
-            # Localize to Europe/Madrid if it's naive UTC as the comment suggest "UTC aplicada"
+            # Convert from UTC to Europe/Madrid.
             tz_utc = ZoneInfo("UTC")
             tz_local = ZoneInfo("Europe/Madrid")
 

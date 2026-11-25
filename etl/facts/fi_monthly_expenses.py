@@ -86,7 +86,8 @@ class FinanceExpensesFactETL(BaseFactETL):
 
         with self._con_dw.begin() as conn:
             Logger().info(
-                f"Deleting and inserting {len(insert_records)} finance expenses records."
+                "Deleting and inserting %s finance expenses records.",
+                len(insert_records),
             )
             conn.execute(stmt_delete, {"fiscal_year": fiscal_year})
             if insert_records:

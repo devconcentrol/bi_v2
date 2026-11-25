@@ -19,7 +19,7 @@ from utils.logger import Logger
 class ImmobilizedHistFactETL(BaseFactETL):
     """
     ETL for Immobilized History Fact.
-    Inherits from BaseFactETL. Processes new immobilized materials on the first day of the month.
+    Processes new immobilized materials on the first day of the month.
     """
 
     COLUMN_MAPPING = {
@@ -32,7 +32,8 @@ class ImmobilizedHistFactETL(BaseFactETL):
     def run(self) -> None:
         if datetime.now().day != 1:
             Logger().info(
-                "Today is not the first day of the month. Skipping Immobilized Hist Fact ETL."
+                "Today is not the first day of the month. "
+                "Skipping Immobilized Hist Fact ETL."
             )
             return
 
@@ -78,7 +79,9 @@ class ImmobilizedHistFactETL(BaseFactETL):
 
         with self._con_dw.begin() as conn:
             Logger().info(
-                f"Inserting {len(insert_records)} records into {self._config.TABLE_IMMOBILIZED_HIST_FACT}."
+                "Inserting %s records into %s.",
+                len(insert_records),
+                self._config.TABLE_IMMOBILIZED_HIST_FACT,
             )
             if insert_records:
                 conn.execute(insert(immobilized_hist_table), insert_records)

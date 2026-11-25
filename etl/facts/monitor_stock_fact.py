@@ -9,7 +9,6 @@ from sqlalchemy import (
     String,
     Table,
     insert,
-    text,
 )
 
 from etl.base_fact_etl import BaseFactETL
@@ -101,7 +100,11 @@ class MonitorStockFactETL(BaseFactETL):
 
         # Select only the columns that exist in the target table (based on mapping)
         final_cols = list(self.COLUMN_MAPPING.values())
-        insert_records = results[final_cols].where(pd.notnull(results), None).to_dict(orient="records")
+        insert_records = (
+            results[final_cols]
+            .where(pd.notnull(results), None)
+            .to_dict(orient="records")
+        )
 
         # Database Operations
         stmt_insert_stock: Insert = insert(stock_location_fact_table)

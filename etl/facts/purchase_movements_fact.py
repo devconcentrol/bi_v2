@@ -58,7 +58,7 @@ class PurchaseMovementsFactETL(BaseFactETL):
 
         # 2. Extract Data from SAP
         sql_get_purchase_movements = """
-            SELECT WERKS,                                                                                                                                            
+            SELECT WERKS,
                    MATNR,                                   
                    MEINS,
                    BUDAT_MKPF,
@@ -78,7 +78,8 @@ class PurchaseMovementsFactETL(BaseFactETL):
 
         # 3. Handle Deletion in Data Warehouse
         stmt_delete = text(
-            f"DELETE FROM {self._config.TABLE_PURCHASE_MOVEMENTS_FACT} WHERE PurchaseDate >= :cutoff_dw"
+            f"DELETE FROM {self._config.TABLE_PURCHASE_MOVEMENTS_FACT} "
+            "WHERE PurchaseDate >= :cutoff_dw"
         )
 
         if results.empty:
@@ -132,7 +133,8 @@ class PurchaseMovementsFactETL(BaseFactETL):
 
         with self._con_dw.begin() as conn:
             Logger().info(
-                f"Deleting and inserting {len(insert_records)} purchase movement records."
+                "Deleting and inserting %s purchase movement records.",
+                len(insert_records),
             )
             conn.execute(stmt_delete, {"cutoff_dw": cutoff_dw})
             if insert_records:

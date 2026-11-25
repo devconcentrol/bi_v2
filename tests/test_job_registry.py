@@ -1,9 +1,10 @@
 import os
 import tempfile
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, call, patch
 
 from job_registry import (
+    JobDefinition,
     RuntimeContext,
     build_job_definitions,
     get_job_by_name,
@@ -33,7 +34,7 @@ class JobRegistryTests(unittest.TestCase):
         jobs = build_job_definitions(context)
 
         self.assertGreater(len(jobs), 30)
-        self.assertIsNotNone(get_job_by_name(jobs, "forecast_consumptions_fact"))
+        self.assertIsNone(get_job_by_name(jobs, "forecast_consumptions_fact"))
         self.assertEqual(
             get_job_by_name(jobs, "availability_calculation_fact").times,
             ("03:55", "11:55", "19:55"),
@@ -45,23 +46,20 @@ class JobRegistryTests(unittest.TestCase):
         every = scheduler.every.return_value
         day = every.day
         at = day.at
-        context = RuntimeContext(
-            con_dw=MagicMock(),
-            con_sap=MagicMock(),
-            lookup=MagicMock(),
-        )
-        jobs = build_job_definitions(context)
+        job = JobDefinition("daily_job", ("01:00", "11:00"), MagicMock())
+        register_jobs(scheduler, [job])
 
-        register_jobs(scheduler, jobs[:2])
-
-        self.assertEqual(at.call_count, 2)
+        self.assertEqual(at.call_args_list, [call("01:00"), call("11:00")])
         self.assertEqual(day.at.return_value.do.call_count, 2)
         logger_cls.return_value.info.assert_called()
 
     def test_load_job_config_rejects_unknown_job_name(self):
-        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as temp_file:
+        with tempfile.NamedTemporaryFile(
+            "w", suffix=".json", delete=False
+        ) as temp_file:
             temp_file.write(
-                '{"jobs": [{"name": "unknown_job", "enabled": true, "times": ["01:00"]}]}'
+                '{"jobs": [{"name": "unknown_job", "enabled": true, '
+                '"times": ["01:00"]}]}'
             )
             temp_path = temp_file.name
 
@@ -71,7 +69,9 @@ class JobRegistryTests(unittest.TestCase):
             load_job_config(temp_path, {"known_job"})
 
     def test_build_job_definitions_skips_disabled_jobs(self):
-        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as temp_file:
+        with tempfile.NamedTemporaryFile(
+            "w", suffix=".json", delete=False
+        ) as temp_file:
             temp_file.write(
                 '{"jobs": ['
                 '{"name": "agents_dim", "enabled": false, "times": ["01:00"]},'
@@ -94,9 +94,12 @@ class JobRegistryTests(unittest.TestCase):
         self.assertIsNotNone(get_job_by_name(jobs, "customer_dim"))
 
     def test_load_job_config_rejects_invalid_time_format(self):
-        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as temp_file:
+        with tempfile.NamedTemporaryFile(
+            "w", suffix=".json", delete=False
+        ) as temp_file:
             temp_file.write(
-                '{"jobs": [{"name": "agents_dim", "enabled": true, "times": ["25:00"]}]}'
+                '{"jobs": [{"name": "agents_dim", "enabled": true, '
+                '"times": ["25:00"]}]}'
             )
             temp_path = temp_file.name
 

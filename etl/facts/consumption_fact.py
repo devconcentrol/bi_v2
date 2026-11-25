@@ -119,7 +119,8 @@ class ConsumptionFactETL(BaseFactETL):
         stmt_insert: Insert = insert(consumptions_table)
 
         stmt_delete = text(
-            f"DELETE FROM {self._config.TABLE_CONSUMPTION_FACT} WHERE ConsumptionDate >= :cutoff_date"
+            f"DELETE FROM {self._config.TABLE_CONSUMPTION_FACT} "
+            "WHERE ConsumptionDate >= :cutoff_date"
         )
 
         with self._con_dw.begin() as conn:

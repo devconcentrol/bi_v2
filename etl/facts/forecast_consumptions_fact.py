@@ -22,8 +22,8 @@ class ForecastConsumptionsFactETL(BaseFactETL):
     ETL for Consumption Forecast Fact.
     Inherits from BaseFactETL and uses vectorized operations for efficiency.
     Dates are calculated in Python for better clarity.
-    Se ejecuta a mano ya que solo debería ejectuarse si hay variaciones en la previsión (SAP)
-    Importante la constante MES ya que solo en el primer mes debe sumar la previsión del mes anterior.
+    Se ejecuta a mano cuando hay variaciones en la previsión de SAP.
+    Solo el primer mes suma la previsión del mes anterior.
     """
 
     # Mapping: SAP Column -> Table Column
@@ -35,7 +35,7 @@ class ForecastConsumptionsFactETL(BaseFactETL):
         "meins": "UnitId",
     }
 
-    # IMPORTANTE MODIFICAR ESTO SEGÚN EL PRIMER MES DE LA PREVISIÓN QUE SE ESTÉ CARGANDO.
+    # Ajustar según el primer mes de la previsión que se esté cargando.
     MES = 9  # Primer mes de la previsión (1-12)
 
     @staticmethod

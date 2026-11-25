@@ -36,7 +36,7 @@ class VendorDim(BaseFactETL):
         # Load Source Data
         sql_get_vendors = """
                             SELECT LIFNR, NAME, LAND1, REGIO,VENDOR_TYPE
-                            FROM SAPSR3.ZCON_V_VENDOR                                                       
+                            FROM SAPSR3.ZCON_V_VENDOR
                             WHERE CHDAT = :yesterday
                         """
 
@@ -79,7 +79,7 @@ class VendorDim(BaseFactETL):
         # Lookups
         results["CountryId"] = results["land1"].map(country_map)
 
-        # Region lookup requires composite key: CountryId (from map) + RegionCode (from source)
+        # Region lookup uses CountryId (from map) + RegionCode (from source).
         # Handle cases where CountryId might be null (NaN) which converts to float.
         # Safest is to use the mapped column if available, else fillna.
 

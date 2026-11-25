@@ -45,7 +45,9 @@ class ExtendedStockFactETL(BaseFactETL):
                                EINME,
                                UNIT_COST
                         FROM SAPSR3.ZCON_V_STOCK
-                        WHERE (COALESCE(LABST, 0) + COALESCE(INSME, 0) + COALESCE(SPEME, 0) + COALESCE(RETME, 0) + COALESCE(EINME, 0)) > 0
+                        WHERE (COALESCE(LABST, 0) + COALESCE(INSME, 0)
+                               + COALESCE(SPEME, 0) + COALESCE(RETME, 0)
+                               + COALESCE(EINME, 0)) > 0
                         """
 
         results: pd.DataFrame = pd.read_sql(sql_get_stock, con=self._con_sap)
@@ -117,7 +119,8 @@ class ExtendedStockFactETL(BaseFactETL):
         # Delete only today's data before inserting (Snapshot logic)
 
         stmt_delete_stock = text(
-            f"DELETE FROM {self._config.TABLE_EXTENDED_STOCK_FACT} WHERE StockDate = CAST(GETDATE() as DATE)"
+            f"DELETE FROM {self._config.TABLE_EXTENDED_STOCK_FACT} "
+            "WHERE StockDate = CAST(GETDATE() as DATE)"
         )
 
         with self._con_dw.begin() as conn:

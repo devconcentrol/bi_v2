@@ -1,5 +1,5 @@
 import unittest
-from datetime import date, timedelta
+from datetime import date
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -11,7 +11,7 @@ from etl.facts.qm_notification_measure_fact import QMNotificationMeasureFactETL
 class NotificationMeasureFactTests(unittest.TestCase):
     def setUp(self):
         config = SimpleNamespace(
-            TABLE_NOTIFICATION_MEASURES_FACT="NotificationMeasuresFact",
+            TABLE_NOTIFICATION_MEASURE_FACT="QMNotificationMeasureFact",
             TABLE_ETL_INFO="ETLInfo",
         )
         with patch("etl.base_fact_etl.Config.get_instance", return_value=config):
@@ -25,8 +25,8 @@ class NotificationMeasureFactTests(unittest.TestCase):
         self.etl._lookup.get_notification_type_map.return_value = {"ZI": 1}
         self.conn = self.etl._con_dw.begin.return_value.__enter__.return_value
 
-    @patch("etl.facts.qm_notification_measures_fact.Logger")
-    @patch("etl.facts.qm_notification_measures_fact.pd.read_sql")
+    @patch("etl.facts.qm_notification_measure_fact.Logger")
+    @patch("etl.facts.qm_notification_measure_fact.pd.read_sql")
     def test_upsert_preserves_measures_and_converts_invalid_dates(self, read_sql, _):
         row = {
             "QMNUM": "00000123",
@@ -51,15 +51,16 @@ class NotificationMeasureFactTests(unittest.TestCase):
         self.etl.run()
 
         query = read_sql.call_args.args[0]
-        self.assertIn("WHERE AEDAT = :yesterday", query)
-        self.assertEqual(
-            read_sql.call_args.kwargs["params"]["yesterday"],
-            (date.today() - timedelta(days=1)).strftime("%Y%m%d"),
-        )
+        self.assertIn("FROM SAPSR3.ZCON_V_NOTIFICATION_MEASURE", query)
+        sql_lines = [
+            line.strip() for line in query.splitlines()
+            if not line.lstrip().startswith("--")
+        ]
+        self.assertNotIn("WHERE AEDAT", "\n".join(sql_lines))
 
         calls = self.conn.execute.call_args_list
         statement = str(calls[0].args[0])
-        self.assertIn("MERGE INTO NotificationMeasuresFact", statement)
+        self.assertIn("MERGE INTO QMNotificationMeasureFact", statement)
         self.assertIn("ON target.NotificationId = source.NotificationId", statement)
         self.assertIn("AND target.MeasureNum = source.MeasureNum", statement)
         self.assertIn("WHEN MATCHED THEN", statement)
@@ -80,8 +81,8 @@ class NotificationMeasureFactTests(unittest.TestCase):
             calls[1].args[1], {"etl_name": "process_notification_measures"}
         )
 
-    @patch("etl.facts.qm_notification_measures_fact.Logger")
-    @patch("etl.facts.qm_notification_measures_fact.pd.read_sql")
+    @patch("etl.facts.qm_notification_measure_fact.Logger")
+    @patch("etl.facts.qm_notification_measure_fact.pd.read_sql")
     def test_empty_source_only_updates_etl_info(self, read_sql, _):
         read_sql.return_value = pd.DataFrame()
 

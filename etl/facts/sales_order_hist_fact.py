@@ -65,7 +65,7 @@ class SalesOrderHistFactETL(BaseFactETL):
                    LPRIO,
                    ROUTE,
                    TRAZTD
-            FROM SAPSR3.ZCON_V_SALES_ORDER_DELAY                                                   
+            FROM SAPSR3.ZCON_V_SALES_ORDER_DELAY
             WHERE VKORG = 1000                             
               AND AEDAT = :yesterday
         """

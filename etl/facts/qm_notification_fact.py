@@ -158,7 +158,8 @@ class QMNotificationFactETL(BaseFactETL):
             if insert_records:
                 conn.execute(stmt_truncate)
                 Logger().info(
-                    f"Inserting {len(insert_records)} records into QM Notification Fact."
+                    "Inserting %s records into QM Notification Fact.",
+                    len(insert_records),
                 )
                 conn.execute(stmt_insert, insert_records)  # type: ignore
 

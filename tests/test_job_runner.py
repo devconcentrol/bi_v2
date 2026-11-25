@@ -32,7 +32,10 @@ class JobRunnerTests(unittest.TestCase):
 
     @patch("utils.job_runner.Logger")
     def test_safe_run_job_returns_false_on_failure(self, logger_cls):
-        result = safe_run_job("failing_job", lambda: (_ for _ in ()).throw(ValueError("x")))
+        def failing_job():
+            raise ValueError("x")
+
+        result = safe_run_job("failing_job", failing_job)
 
         self.assertFalse(result)
         logger = logger_cls.return_value

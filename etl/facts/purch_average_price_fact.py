@@ -99,8 +99,9 @@ class PurchAvgPriceFactETL(BaseFactETL):
         with self._con_dw.begin() as conn:
             conn.execute(stmt_truncate)
             if insert_records:
-                Logger().info(f"Inserting {len(insert_records)} purchase average price records.")
+                Logger().info(
+                    "Inserting %s purchase average price records.", len(insert_records)
+                )
                 conn.execute(stmt_insert, insert_records)
 
             self._update_etl_info(conn, "process_purch_avg_prices")
-

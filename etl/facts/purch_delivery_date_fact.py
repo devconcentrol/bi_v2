@@ -75,7 +75,10 @@ class PurchDeliveryDateFactETL(BaseFactETL):
             return
 
         # 2. Extract Keys from Data Warehouse to handle Upsert
-        dw_keys_query = f"SELECT Company, Plant, PurchId, Position FROM {config.TABLE_PURCH_DELV_DATE_FACT}"
+        dw_keys_query = (
+            "SELECT Company, Plant, PurchId, Position "
+            f"FROM {config.TABLE_PURCH_DELV_DATE_FACT}"
+        )
         df_dw_keys = pd.read_sql(dw_keys_query, con=self._con_dw)
         df_dw_keys["exists_in_dw"] = True
 
@@ -202,7 +205,8 @@ class PurchDeliveryDateFactETL(BaseFactETL):
 
             if update_records:
                 Logger().info(
-                    f"Updating {len(update_records)} existing purchase delivery records."
+                    "Updating %s existing purchase delivery records.",
+                    len(update_records),
                 )
                 conn.execute(stmt_update, update_records)
 

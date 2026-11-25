@@ -38,7 +38,7 @@ class ProductionDataFactETL(BaseFactETL):
 
         # 1. Fetch Data from SAP
         # Calculate cutoff date: Start of current month - 2 months
-        # Equivalent to the original SQL logic which looked for data > Last Day of (Prev Month - 2 Months)
+        # Start at the first day of the month following the previous SQL cutoff.
         today = pd.Timestamp.now()
         first_day_current = today.replace(day=1)
         cutoff_date = (first_day_current - pd.DateOffset(months=2)).strftime("%Y%m%d")
@@ -53,8 +53,8 @@ class ProductionDataFactETL(BaseFactETL):
                                    MATNR,
                                    VERID,
                                    COUNT(*) as NumBatches,
-                                   SUM(WEMNG) as TotalKg                                  
-                            FROM SAPSR3.ZCON_V_PRODUCTION_QUANTITIES                             
+                                   SUM(WEMNG) as TotalKg
+                            FROM SAPSR3.ZCON_V_PRODUCTION_QUANTITIES
                             WHERE AUART IN('ZSEM','ZPA')
                               AND CHARG <> ''
                               AND GLTRI >= :cutoff_date
@@ -102,7 +102,8 @@ class ProductionDataFactETL(BaseFactETL):
             missing_unique = missing_areas[["werks", "dispo"]].drop_duplicates()
             for _, row in missing_unique.iterrows():
                 Logger().warning(
-                    f"Production Area not found for PlantId: {row['werks']}, ProductionAreaCode: {row['dispo']}"
+                    f"Production Area not found for PlantId: {row['werks']}, "
+                    f"ProductionAreaCode: {row['dispo']}"
                 )
 
         # Lookup MaterialId
@@ -119,10 +120,9 @@ class ProductionDataFactETL(BaseFactETL):
 
         # Ensure we have all columns, map result to dicts
         # Drop rows where critical keys might be missing if necessary?
-        # Original code didn't explicitly drop, but logic implies we need MaterialId for deletion logic.
-        # Let's drop if MaterialId or ProductionDate is missing as they form the composite key for update/delete logic roughly speaking.
+        # Require both parts of the (ProductionDate, MaterialId) key.
 
-        # Original logic deleted based on (ProductionDate, MaterialId) pairs found in source.
+        # Use key pairs present in the source for deletion.
         # So we must have Valid MaterialId and ProductionDate.
         results = results.dropna(subset=["MaterialId", "ProductionDate"])
 
@@ -169,7 +169,7 @@ class ProductionDataFactETL(BaseFactETL):
         # 4. Database Operations
         stmt_insert: Insert = insert(target_table)
 
-        # Delete existing records matching the (Date, Material) pairs we are about to insert/update
+        # Delete existing records that match the incoming (Date, Material) pairs.
         # This is an incremental update strategy.
         stmt_delete: Delete = (
             delete(target_table)

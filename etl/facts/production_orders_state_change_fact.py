@@ -68,7 +68,7 @@ class ProductonOrdersStateChangeFactETL(BaseFactETL):
         ).dt.date
 
         # Parse Time using string manipulation for vectorized speed
-        # Ensure it's string, pad if needed (though SAP times are usually 6 digits HHMMSS)
+        # Zero-pad SAP times to six digits (HHMMSS).
         # Assuming HHMMSS string format
         results["utime"] = results["utime"].fillna("000000").astype(str).str.zfill(6)
         results["ChangeTime"] = pd.to_datetime(

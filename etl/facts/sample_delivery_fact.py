@@ -113,7 +113,9 @@ class SampleDeliveryFactETL(BaseFactETL):
         # 2. Delta Load: Fetch modified/new records from SAP
         # ---------------------------------------------------------
         sql_get_deliveries = """
-            SELECT LFART, VBELN, MATNR, WADAT, WADAT_IST, WBSTK, KUNNR, VKORG, SPART, VTWEG, SALESID, LFIMG, AEDAT, ERDAT, LSMENG,HUBSPOTOPPORTUNITY
+            SELECT LFART, VBELN, MATNR, WADAT, WADAT_IST, WBSTK, KUNNR, VKORG,
+                   SPART, VTWEG, SALESID, LFIMG, AEDAT, ERDAT, LSMENG,
+                   HUBSPOTOPPORTUNITY
             FROM SAPSR3.ZCON_V_SAMPLE_ORDERS
             WHERE VKORG = '1000' AND AEDAT >= :cuttoff_date
         """
@@ -141,8 +143,7 @@ class SampleDeliveryFactETL(BaseFactETL):
                 ids_to_delete.update(results["salesid"].astype(str).dropna().tolist())
 
             # Data Transformations
-            # Date conversions with explicit NaT -> None handling to avoid strftime errors
-            # Using object dtype to ensure mixed types (date and None) are handled correctly
+            # Use object dtype to preserve dates and replace NaT with None.
 
             results["wadat"] = (
                 pd.to_datetime(results["wadat"], errors="coerce", format="%Y%m%d")

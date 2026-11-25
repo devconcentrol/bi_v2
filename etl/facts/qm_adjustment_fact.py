@@ -1,4 +1,3 @@
-import numpy
 import pandas as pd
 from sqlalchemy import (
     DECIMAL,
@@ -88,7 +87,7 @@ class QMAdjustmentFactETL(BaseFactETL):
                 .astype(int)
                 .astype(str)
             )
-            # Pad with leading zeros if necessary to ensure length is 14? %Y%m%d%H%M%S is 14 chars.
+            # The %Y%m%d%H%M%S format uses 14 digits.
             # SAP timestamps are usually 14 digits.
             results["cpd_updat"] = pd.to_datetime(
                 results["cpd_updat"], format="%Y%m%d%H%M%S", errors="coerce"

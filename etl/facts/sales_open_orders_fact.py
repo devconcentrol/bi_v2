@@ -149,7 +149,7 @@ class SalesOpenOrdersFactETL(BaseFactETL):
         final_cols = list(self.COLUMN_MAPPING.values())
 
         # Ensure all columns exist (mapped ones usually do)
-        # Filter for existence just in case, or let it fail if mapping is wrong (better to fail)
+        # Require all mapped columns.
         insert_df = results[final_cols].copy()
 
         # Replace NaNs with None for SQL insertion

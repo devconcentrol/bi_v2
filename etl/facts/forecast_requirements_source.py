@@ -115,7 +115,8 @@ class ForecastRequirementsSourceETL(BaseFactETL):
             plnum = str(top_row["plnum"])
             if plnum == "0000128681":
                 print(
-                    f"Debug: Processing top row with PLNUM={plnum}, MATNR={top_row['matnr']}"
+                    f"Debug: Processing top row with PLNUM={plnum}, "
+                    f"MATNR={top_row['matnr']}"
                 )
             plnum_rows = rows_by_plnum.get(plnum)
             if plnum_rows is None or plnum_rows.empty:

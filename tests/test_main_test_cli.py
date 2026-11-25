@@ -53,7 +53,9 @@ class MainTestCliTests(unittest.TestCase):
         exit_code = main_test.main(["run", "forecast_consumptions_fact"])
 
         self.assertEqual(exit_code, 0)
-        run_job_mock.assert_called_once_with("forecast_consumptions_fact", fake_job.runner)
+        run_job_mock.assert_called_once_with(
+            "forecast_consumptions_fact", fake_job.runner
+        )
 
     @patch("main_test._build_runtime")
     def test_run_command_rejects_unknown_job(self, build_runtime_mock):

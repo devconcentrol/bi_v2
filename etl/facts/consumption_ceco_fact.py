@@ -39,7 +39,7 @@ class ConsumptionCeCoFactETL(BaseFactETL):
         cutoff_date_sap = cutoff_date.strftime("%Y%m%d")
 
         sql_get_consumption = """
-                            SELECT WERKS,                                                                                                                                            
+                            SELECT WERKS,
                                    MATNR,                                   
                                    MEINS,
                                    BUDAT_MKPF,
@@ -47,7 +47,7 @@ class ConsumptionCeCoFactETL(BaseFactETL):
                                    KOSTL,
                                    BWART,
                                    LGORT
-                            FROM SAPSR3.ZCON_V_CONSUMPTIONS_CECO                             
+                            FROM SAPSR3.ZCON_V_CONSUMPTIONS_CECO
                             WHERE BUDAT_MKPF >= :cutoff_date_sap
                         """
         results: pd.DataFrame = pd.read_sql(
@@ -127,7 +127,8 @@ class ConsumptionCeCoFactETL(BaseFactETL):
         stmt_insert: Insert = insert(consumptions_table)
 
         stmt_delete = text(
-            f"DELETE FROM {self._config.TABLE_CONSUMPTION_CECO_FACT} WHERE ConsumptionDate >= :cutoff_date"
+            f"DELETE FROM {self._config.TABLE_CONSUMPTION_CECO_FACT} "
+            "WHERE ConsumptionDate >= :cutoff_date"
         )
 
         with self._con_dw.begin() as conn:

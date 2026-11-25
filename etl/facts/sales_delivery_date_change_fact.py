@@ -157,7 +157,8 @@ class SalesDeliveryDateChangeFactETL(BaseFactETL):
         with self._con_dw.begin() as conn:
             if insert_records:
                 Logger().info(
-                    f"Inserting {len(insert_records)} sales delivery date change records."
+                    "Inserting %s sales delivery date change records.",
+                    len(insert_records),
                 )
                 conn.execute(stm_insert, insert_records)
 
