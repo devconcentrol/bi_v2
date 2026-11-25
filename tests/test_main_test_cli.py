@@ -2,6 +2,7 @@ import io
 import os
 import unittest
 from contextlib import redirect_stdout
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import main_test
@@ -56,6 +57,27 @@ class MainTestCliTests(unittest.TestCase):
         run_job_mock.assert_called_once_with(
             "forecast_consumptions_fact", fake_job.runner
         )
+
+    @patch("main_test.run_job")
+    @patch("main_test.DimensionLookup")
+    @patch("main_test.create_engine")
+    def test_run_command_resolves_disabled_container_job(
+        self, create_engine_mock, lookup_cls, run_job_mock
+    ):
+        config_path = str(Path(__file__).resolve().parents[1] / "jobs_config.json")
+        sap, dw = MagicMock(), MagicMock()
+        create_engine_mock.side_effect = [sap, dw]
+
+        exit_code = main_test.main(["--config", config_path, "run", "container_dim"])
+
+        self.assertEqual(exit_code, 0)
+        lookup_cls.assert_called_once_with(dw)
+        run_job_mock.assert_called_once()
+        name, runner = run_job_mock.call_args.args
+        self.assertEqual(name, "container_dim")
+        self.assertTrue(callable(runner))
+        sap.dispose.assert_called_once_with()
+        dw.dispose.assert_called_once_with()
 
     @patch("main_test._build_runtime")
     def test_run_command_rejects_unknown_job(self, build_runtime_mock):

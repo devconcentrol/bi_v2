@@ -51,6 +51,7 @@ class Config:
         self.TABLE_VENDOR_DIM = "VendorDim"
         self.TABLE_CONTACT_DIM = "ContactDim"
         self.TABLE_WORK_CENTER_DIM = "WorkCenterDim"
+        self.TABLE_CONTAINER_DIM = "ContainerDim"
         self.TABLE_EWM_TASK_FACT = "EWMTaskFact"
         self.TABLE_EXTENDED_STOCK_FACT = "ExtendedStockFact"
         self.TABLE_EXTENDED_BATCH_STOCK_FACT = "ExtendedBatchStockFact"

@@ -10,6 +10,7 @@ from sqlalchemy import Engine
 
 from etl.dimensions.agent_dim import AgentDim
 from etl.dimensions.contact_dim import ContactDim
+from etl.dimensions.container_dim import ContainerDim
 from etl.dimensions.customer_dim import CustomerDim
 from etl.dimensions.material_dim import MaterialDim
 from etl.dimensions.notificactions_catalog_dim import NotificationCatalogDim
@@ -124,6 +125,9 @@ def _build_job_factories(context: RuntimeContext) -> dict[str, Callable[[], None
         "vendor_dim": VendorDim(context.con_dw, context.con_sap, context.lookup).run,
         "contact_dim": ContactDim(context.con_dw, context.con_sap, context.lookup).run,
         "work_center_dim": WorkCenterDim(context.con_dw, context.con_sap).run,
+        "container_dim": ContainerDim(
+            context.con_dw, context.con_sap, context.lookup
+        ).run,
         "invalidate_dimension_caches": context.lookup.invalidate_caches,
         "costing_fact": CostingFactETL(context.con_dw, context.lookup).run,
         "document_flow_fact": DocumentFlowFactETL(

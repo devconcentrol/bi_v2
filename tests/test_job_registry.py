@@ -1,6 +1,7 @@
 import os
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import MagicMock, call, patch
 
 from job_registry import (
@@ -92,6 +93,30 @@ class JobRegistryTests(unittest.TestCase):
 
         self.assertIsNone(get_job_by_name(jobs, "agents_dim"))
         self.assertIsNotNone(get_job_by_name(jobs, "customer_dim"))
+
+    def test_container_job_is_manual_only_and_uses_runtime_dependencies(self):
+        config_path = str(Path(__file__).resolve().parents[1] / "jobs_config.json")
+        entries = {entry.name: entry for entry in load_job_config(config_path)}
+        self.assertIn("container_dim", entries.keys())
+        entry = entries["container_dim"]
+        self.assertFalse(entry.enabled)
+        self.assertEqual((entry.times, entry.frequency), ((), "daily"))
+        context = RuntimeContext(MagicMock(), MagicMock(), MagicMock())
+
+        with patch("job_registry.ContainerDim") as container_cls:
+            container_cls.return_value.run.return_value = None
+            scheduled = build_job_definitions(context, config_path)
+            self.assertIsNone(get_job_by_name(scheduled, "container_dim"))
+            container_cls.reset_mock()
+            manual = build_job_definitions(context, config_path, include_disabled=True)
+            job = get_job_by_name(manual, "container_dim")
+            self.assertIsNotNone(job)
+            self.assertIsNone(job.runner())
+
+        container_cls.assert_called_once_with(
+            context.con_dw, context.con_sap, context.lookup
+        )
+        container_cls.return_value.run.assert_called_once_with()
 
     def test_load_job_config_rejects_invalid_time_format(self):
         with tempfile.NamedTemporaryFile(

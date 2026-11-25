@@ -53,6 +53,12 @@
       "frequency": "daily"
     },
     {
+      "name": "container_dim",
+      "enabled": false,
+      "times": [],
+      "frequency": "daily"
+    },
+    {
       "name": "invalidate_dimension_caches",
       "enabled": true,
       "times": [
