@@ -12,14 +12,14 @@ from sqlalchemy import (
     text,
 )
 
-from etl.base_fact_etl import BaseFactETL
+from etl.base_etl import BaseETL
 from utils.config import Config
 from utils.dimension_lookup import DimensionLookup
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 
-class ExtendedBatchStockFactETL(BaseFactETL):
+class ExtendedBatchStockFactETL(BaseETL):
     COLUMN_MAPPING = {
         "MaterialId": "MaterialId",
         "charg": "BatchNumber",
@@ -60,7 +60,7 @@ class ExtendedBatchStockFactETL(BaseFactETL):
         results: pd.DataFrame = pd.read_sql(sql_get_stock, con=self._con_sap)
 
         if results.empty:
-            Logger().info("No batch stock data found.")            
+            Logger().info("No batch stock data found.")
             with self._con_dw.begin() as conn:
                 self._update_etl_info(conn, "process_batch_stock")
             return
@@ -108,7 +108,7 @@ class ExtendedBatchStockFactETL(BaseFactETL):
 
         # Rename columns to match database schema
         results = results.rename(columns=self.COLUMN_MAPPING)
-        
+
         # Select only relevant columns
         final_cols = list(self.COLUMN_MAPPING.values())
         insert_records = (

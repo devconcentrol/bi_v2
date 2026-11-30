@@ -16,14 +16,14 @@ from sqlalchemy import (
     insert,
 )
 
-from etl.base_fact_etl import BaseFactETL
+from etl.base_etl import BaseETL
 from utils.config import Config
 from utils.dimension_lookup import DimensionLookup
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 
-class QMSampleFactETL(BaseFactETL):
+class QMSampleFactETL(BaseETL):
     COLUMN_MAPPING = {
         "phynr": "SampleId",
         "MaterialId": "MaterialId",
@@ -43,7 +43,7 @@ class QMSampleFactETL(BaseFactETL):
     @error_handler
     def run(self):
         Logger().info("Processing QM Sample Fact...")
-        
+
         yesterday = (datetime.now() - timedelta(days=3)).strftime("%Y%m%d")
 
         sql_get_sample_analysis = """
@@ -67,7 +67,7 @@ class QMSampleFactETL(BaseFactETL):
         if results.empty:
             Logger().info("No QM Sample data found.")
             with self._con_dw.begin() as conn:
-                self._update_etl_info(conn, 'process_qm_sample_analysis')
+                self._update_etl_info(conn, "process_qm_sample_analysis")
             return
 
         # Normalize columns
@@ -118,11 +118,11 @@ class QMSampleFactETL(BaseFactETL):
         with self._con_dw.begin() as conn:
             if delete_records:
                 conn.execute(stmt_delete, delete_records)
-            
+
             if insert_records:
                 Logger().info(
                     "Inserting %s records into QM Sample Fact.", len(insert_records)
                 )
                 conn.execute(stmt_insert, insert_records)
-            
-            self._update_etl_info(conn, 'process_qm_sample_analysis')
+
+            self._update_etl_info(conn, "process_qm_sample_analysis")

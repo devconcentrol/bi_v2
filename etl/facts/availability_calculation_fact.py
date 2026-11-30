@@ -11,12 +11,12 @@ from sqlalchemy import (
     text,
 )
 
-from etl.base_fact_etl import BaseFactETL
+from etl.base_etl import BaseETL
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 
-class AvailabilityCalculationFactETL(BaseFactETL):
+class AvailabilityCalculationFactETL(BaseETL):
     @error_handler
     def run(self):
         Logger().info("Processing Availability Calculation Fact...")
@@ -260,9 +260,7 @@ class AvailabilityCalculationFactETL(BaseFactETL):
                         ),  # Portion confirmed against this OF
                         "OfZpa": supply_row["aufnr_zpa"],
                         "OfZsem": supply_row["aufnr_zsem"],
-                        "QtyOfZpa": float(
-                            supply_row["qty"]
-                        ),
+                        "QtyOfZpa": float(supply_row["qty"]),
                         "ReleaseDate": supply_row["release_date"],
                         "FinishDate": supply_row["finish_date"],
                         "BatchNumber": supply_row["batch"],

@@ -3,12 +3,12 @@ from datetime import date, timedelta
 import pandas as pd
 from sqlalchemy import Column, Date, Integer, MetaData, String, Table, text
 
-from etl.base_fact_etl import BaseFactETL
+from etl.base_etl import BaseETL
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 
-class QMNotificationMeasureFactETL(BaseFactETL):
+class QMNotificationMeasureFactETL(BaseETL):
     COLUMN_MAPPING = {
         "qmnum": "NotificationId",
         "manum": "MeasureNum",

@@ -5,14 +5,14 @@ from datetime import datetime
 import pandas as pd
 from sqlalchemy import Engine, text
 
-from etl.base_fact_etl import BaseFactETL
+from etl.base_etl import BaseETL
 from utils.dimension_lookup import DimensionLookup
 from utils.error_handler import error_handler
 from utils.logger import Logger
 from utils.message_sender import MessageSender
 
 
-class NewSaleChecker(BaseFactETL):
+class NewSaleChecker(BaseETL):
     """Notify sales-order lines that have no matching monthly forecast."""
 
     ETL_NAME = "process_new_sale_checker"

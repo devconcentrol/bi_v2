@@ -12,12 +12,12 @@ from sqlalchemy import (
     insert,
 )
 
-from etl.base_fact_etl import BaseFactETL
+from etl.base_etl import BaseETL
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 
-class SustainabilityDataFactETL(BaseFactETL):
+class SustainabilityDataFactETL(BaseETL):
     COLUMN_MAPPING = {
         "budat_mkpf": "DateFact",
         "MaterialId": "MaterialId",

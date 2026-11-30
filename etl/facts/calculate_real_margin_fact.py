@@ -1,11 +1,11 @@
 from sqlalchemy import text
 
-from etl.base_fact_etl import BaseFactETL
+from etl.base_etl import BaseETL
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 
-class CalculateRealMarginFactETL(BaseFactETL):
+class CalculateRealMarginFactETL(BaseETL):
     @error_handler
     def run(self) -> None:
         logger = Logger()

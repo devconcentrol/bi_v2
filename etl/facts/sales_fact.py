@@ -14,12 +14,12 @@ from sqlalchemy import (
     insert,
 )
 
-from etl.base_fact_etl import BaseFactETL
+from etl.base_etl import BaseETL
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 
-class SalesFactETL(BaseFactETL):
+class SalesFactETL(BaseETL):
     COLUMN_MAPPING = {
         "vkorg": "Organization",
         "vbtyp": "InvoiceType",

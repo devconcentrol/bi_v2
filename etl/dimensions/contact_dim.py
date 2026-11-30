@@ -2,7 +2,6 @@ import pandas as pd
 from sqlalchemy import (
     Column,
     Date,
-    Engine,
     Insert,
     Integer,
     MetaData,
@@ -12,13 +11,12 @@ from sqlalchemy import (
     text,
 )
 
-from utils.config import Config
-from utils.dimension_lookup import DimensionLookup
+from etl.base_etl import BaseETL
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 
-class ContactDim:
+class ContactDim(BaseETL):
     COLUMN_MAPPING = {
         "ContactCode": "partner",
         "ContactName": "name_first",
@@ -32,12 +30,6 @@ class ContactDim:
         "Address": "address",
         "CountryId": "CountryId",
     }
-
-    def __init__(self, con_dw: Engine, con_sap: Engine, lookup: DimensionLookup):
-        self._con_dw = con_dw
-        self._con_sap = con_sap
-        self._lookup = lookup
-        self._config = Config.get_instance()
 
     @error_handler
     def run(self):

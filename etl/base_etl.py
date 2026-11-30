@@ -3,7 +3,7 @@ from sqlalchemy import text
 from utils.config import Config
 
 
-class BaseFactETL:
+class BaseETL:
     def __init__(self, con_dw, con_sap, lookup):
         self._con_dw = con_dw
         self._con_sap = con_sap

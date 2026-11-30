@@ -11,12 +11,12 @@ from sqlalchemy import (
     insert,
 )
 
-from etl.base_fact_etl import BaseFactETL
+from etl.base_etl import BaseETL
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 
-class ImmobilizedHistFactETL(BaseFactETL):
+class ImmobilizedHistFactETL(BaseETL):
     """
     ETL for Immobilized History Fact.
     Processes new immobilized materials on the first day of the month.

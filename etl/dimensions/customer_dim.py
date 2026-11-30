@@ -4,7 +4,6 @@ import pandas as pd
 from sqlalchemy import (
     Column,
     Date,
-    Engine,
     Insert,
     Integer,
     MetaData,
@@ -13,19 +12,17 @@ from sqlalchemy import (
     Update,
     bindparam,
     insert,
-    text,
     update,
 )
 
-from utils.config import Config
-from utils.dimension_lookup import DimensionLookup
+from etl.base_etl import BaseETL
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 CRLF: str = "\r\n"
 
 
-class CustomerDim:
+class CustomerDim(BaseETL):
     # Mapping from DataFrame columns (lowercase from SQL) to DB columns
     COLUMN_MAPPING = {
         "CustCode": "kunnr",
@@ -54,29 +51,18 @@ class CustomerDim:
         # "CustId" is handled separately as it determines insert vs update
     }
 
-    def __init__(self, con_dw: Engine, con_sap: Engine, lookup: DimensionLookup):
-        self._con_dw = con_dw
-        self._con_sap = con_sap
-        self._lookup = lookup
-        self._config = Config.get_instance()
-
     @error_handler
     def run(self):
         yesterday = (date.today() - timedelta(days=1)).strftime("%Y%m%d")
         Logger().info(f"Processing customers for date: {yesterday}")
 
-        stmt_update_etl = text(
-            f"UPDATE {self._config.TABLE_ETL_INFO} SET ProcessDate = GETDATE() "
-            "WHERE ETL = 'process_customers'"
-        )
-
         sql_get_customers = """
-                            SELECT KUNNR, NAME, VKORG, VTWEG, SPART, LAND1, BZIRK,
-                                KDGRP, ZR, ZE, CRDAT, REGIO, HKUNNR, KTOKD, TAXNUM, 
-                                PSTLZ, ORT01, KVGR2, ADDRESS, CHDAT, KONDA, LPRIO
-                            FROM SAPSR3.ZCON_V_CUSTOMER                            
-                            WHERE CHDAT >= :yesterday                            
-                        """
+                        SELECT KUNNR, NAME, VKORG, VTWEG, SPART, LAND1, BZIRK,
+                            KDGRP, ZR, ZE, CRDAT, REGIO, HKUNNR, KTOKD, TAXNUM, 
+                            PSTLZ, ORT01, KVGR2, ADDRESS, CHDAT, KONDA, LPRIO
+                        FROM SAPSR3.ZCON_V_CUSTOMER                            
+                        WHERE CHDAT >= :yesterday                            
+                    """
         results: pd.DataFrame = pd.read_sql(
             sql_get_customers,
             self._con_sap,
@@ -88,7 +74,7 @@ class CustomerDim:
             Logger().info("No customers found for processing")
             # Always update ETL Info even if no data
             with self._con_dw.begin() as conn:
-                conn.execute(stmt_update_etl)
+                self._update_etl_info(conn, "process_customers")
             return
 
         # normalize column names to lowercase to make downstream accesses predictable
@@ -249,4 +235,4 @@ class CustomerDim:
 
                 conn.execute(stmt_insert_customers, insert_data)  # type: ignore
 
-            conn.execute(stmt_update_etl)
+            self._update_etl_info(conn, "process_customers")

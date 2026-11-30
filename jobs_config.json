@@ -54,8 +54,10 @@
     },
     {
       "name": "container_dim",
-      "enabled": false,
-      "times": [],
+      "enabled": true,
+      "times": [
+        "01:26"
+      ],
       "frequency": "daily"
     },
     {

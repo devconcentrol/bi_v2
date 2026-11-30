@@ -11,12 +11,12 @@ from sqlalchemy import (
     insert,
 )
 
-from etl.base_fact_etl import BaseFactETL
+from etl.base_etl import BaseETL
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 
-class SalesDeliveryDateChangeFactETL(BaseFactETL):
+class SalesDeliveryDateChangeFactETL(BaseETL):
     COLUMN_MAPPING = {
         "vbeln": "SalesId",
         "CustomerId": "CustomerId",

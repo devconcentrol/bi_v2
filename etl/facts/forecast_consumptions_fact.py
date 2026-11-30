@@ -12,12 +12,12 @@ from sqlalchemy import (
     text,
 )
 
-from etl.base_fact_etl import BaseFactETL
+from etl.base_etl import BaseETL
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 
-class ForecastConsumptionsFactETL(BaseFactETL):
+class ForecastConsumptionsFactETL(BaseETL):
     """
     ETL for Consumption Forecast Fact.
     Inherits from BaseFactETL and uses vectorized operations for efficiency.
@@ -36,8 +36,9 @@ class ForecastConsumptionsFactETL(BaseFactETL):
     }
 
     # Ajustar según el primer mes de la previsión que se esté cargando.
-    MES = 9  # Primer mes de la previsión (1-12)
+    MES = 12  # Primer mes de la previsión (1-12)
 
+    # Ojo al ejecutar en el mes de diciembre
     @staticmethod
     def _calculate_cutoff_date(month: int) -> datetime:
         return datetime(datetime.now().year, month, 1)

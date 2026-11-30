@@ -1,23 +1,18 @@
 import pandas as pd
-from sqlalchemy import Column, Engine, MetaData, String, Table, delete, insert, text
+from sqlalchemy import Column, MetaData, String, Table, delete, insert, text
 
-from utils.config import Config
+from etl.base_etl import BaseETL
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 
-class WorkCenterDim:
+class WorkCenterDim(BaseETL):
     COLUMN_MAPPING = {
         "objid": "Id",
         "werks": "PlantId",
         "arbpl": "Code",
         "ktext": "Name",
     }
-
-    def __init__(self, con_dw: Engine, con_sap: Engine):
-        self._con_dw = con_dw
-        self._con_sap = con_sap
-        self._config = Config.get_instance()
 
     @error_handler
     def run(self) -> None:

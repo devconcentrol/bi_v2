@@ -124,7 +124,9 @@ def _build_job_factories(context: RuntimeContext) -> dict[str, Callable[[], None
         ).run,
         "vendor_dim": VendorDim(context.con_dw, context.con_sap, context.lookup).run,
         "contact_dim": ContactDim(context.con_dw, context.con_sap, context.lookup).run,
-        "work_center_dim": WorkCenterDim(context.con_dw, context.con_sap).run,
+        "work_center_dim": WorkCenterDim(
+            context.con_dw, context.con_sap, context.lookup
+        ).run,
         "container_dim": ContainerDim(
             context.con_dw, context.con_sap, context.lookup
         ).run,

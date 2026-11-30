@@ -14,14 +14,14 @@ from sqlalchemy import (
     insert,
 )
 
-from etl.base_fact_etl import BaseFactETL
+from etl.base_etl import BaseETL
 from utils.config import Config
 from utils.dimension_lookup import DimensionLookup
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 
-class QMInspectionLotFactETL(BaseFactETL):
+class QMInspectionLotFactETL(BaseETL):
     COLUMN_MAPPING = {
         "vwerks": "Plant",
         "prueflos": "InspectionLot",
@@ -85,7 +85,7 @@ class QMInspectionLotFactETL(BaseFactETL):
         if results.empty:
             Logger().info("No Inspection Lot data found.")
             with self._con_dw.begin() as conn:
-                self._update_etl_info(conn, 'process_inspection_lot')
+                self._update_etl_info(conn, "process_inspection_lot")
             return
 
         # Normalize columns
@@ -145,5 +145,5 @@ class QMInspectionLotFactETL(BaseFactETL):
                     len(insert_records),
                 )
                 conn.execute(stmt_insert, insert_records)
-            
-            self._update_etl_info(conn, 'process_inspection_lot')
+
+            self._update_etl_info(conn, "process_inspection_lot")

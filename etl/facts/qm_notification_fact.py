@@ -13,14 +13,14 @@ from sqlalchemy import (
     text,
 )
 
-from etl.base_fact_etl import BaseFactETL
+from etl.base_etl import BaseETL
 from utils.config import Config
 from utils.dimension_lookup import DimensionLookup
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 
-class QMNotificationFactETL(BaseFactETL):
+class QMNotificationFactETL(BaseETL):
     COLUMN_MAPPING = {
         "qmnum": "NotificationId",
         "MaterialId": "MaterialId",

@@ -3,7 +3,6 @@ from datetime import date, timedelta
 import pandas as pd
 from sqlalchemy import (
     Column,
-    Engine,
     Insert,
     Integer,
     MetaData,
@@ -16,18 +15,12 @@ from sqlalchemy import (
     update,
 )
 
-from utils.config import Config
-from utils.dimension_lookup import DimensionLookup
+from etl.base_etl import BaseETL
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 
-class AgentDim:
-    def __init__(self, con_dw: Engine, con_sap: Engine, lookup: DimensionLookup):
-        self._con_dw: Engine = con_dw
-        self._con_sap: Engine = con_sap
-        self._lookup: DimensionLookup = lookup
-        self._config = Config.get_instance()
+class AgentDim(BaseETL):
 
     @error_handler
     def run(self) -> None:

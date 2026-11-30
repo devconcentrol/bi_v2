@@ -11,14 +11,14 @@ from sqlalchemy import (
     insert,
 )
 
-from etl.base_fact_etl import BaseFactETL
+from etl.base_etl import BaseETL
 from utils.config import Config
 from utils.dimension_lookup import DimensionLookup
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 
-class MonitorStockFactETL(BaseFactETL):
+class MonitorStockFactETL(BaseETL):
     COLUMN_MAPPING = {
         "MaterialId": "MaterialId",
         "lgnum": "EwmStorageLocation",
@@ -55,7 +55,7 @@ class MonitorStockFactETL(BaseFactETL):
         if results.empty:
             Logger().info("No monitor stock data found.")
             with self._con_dw.begin() as conn:
-                self._update_etl_info(conn,'process_monitor_stock')
+                self._update_etl_info(conn, "process_monitor_stock")
             return
 
         # Normalize columns
@@ -114,4 +114,4 @@ class MonitorStockFactETL(BaseFactETL):
                 Logger().info(f"Inserting {len(insert_records)} monitor stock records.")
                 conn.execute(stmt_insert_stock, insert_records)
 
-            self._update_etl_info(conn,'process_monitor_stock')
+            self._update_etl_info(conn, "process_monitor_stock")

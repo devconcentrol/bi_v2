@@ -13,12 +13,12 @@ from sqlalchemy import (
     text,
 )
 
-from etl.base_fact_etl import BaseFactETL
+from etl.base_etl import BaseETL
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 
-class RecoveryProductsFactETL(BaseFactETL):
+class RecoveryProductsFactETL(BaseETL):
     """
     ETL for Recovery Products Fact.
     Inherits from BaseFactETL and uses vectorized operations for efficiency.

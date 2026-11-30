@@ -11,12 +11,12 @@ from sqlalchemy import (
     text,
 )
 
-from etl.base_fact_etl import BaseFactETL
+from etl.base_etl import BaseETL
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 
-class ConsumptionFactETL(BaseFactETL):
+class ConsumptionFactETL(BaseETL):
     COLUMN_MAPPING = {
         "werks": "PlantId",
         "ConsumptionDate": "ConsumptionDate",

@@ -12,12 +12,12 @@ from sqlalchemy import (
     update,
 )
 
-from etl.base_fact_etl import BaseFactETL
+from etl.base_etl import BaseETL
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 
-class PurchDeliveryDateFactETL(BaseFactETL):
+class PurchDeliveryDateFactETL(BaseETL):
     """
     ETL for Purchase Delivery Date Fact.
     Inherits from BaseFactETL and uses vectorized operations for efficiency.
@@ -163,15 +163,21 @@ class PurchDeliveryDateFactETL(BaseFactETL):
                     "b_Plant": row["plant"],
                     "b_PurchId": row["purchid"],
                     "b_Position": row["position"],
-                    "b_ConfirmedDate": row["fecha_confirmada"]
-                    if pd.notnull(row["fecha_confirmada"])
-                    else None,
-                    "b_PostedDate": row["fecha_contabilizacion"]
-                    if pd.notnull(row["fecha_contabilizacion"])
-                    else None,
-                    "b_ModifiedDate": row["fecha_modificacion"]
-                    if pd.notnull(row["fecha_modificacion"])
-                    else None,
+                    "b_ConfirmedDate": (
+                        row["fecha_confirmada"]
+                        if pd.notnull(row["fecha_confirmada"])
+                        else None
+                    ),
+                    "b_PostedDate": (
+                        row["fecha_contabilizacion"]
+                        if pd.notnull(row["fecha_contabilizacion"])
+                        else None
+                    ),
+                    "b_ModifiedDate": (
+                        row["fecha_modificacion"]
+                        if pd.notnull(row["fecha_modificacion"])
+                        else None
+                    ),
                     "b_Deleted": row["loekz"],
                 }
             )

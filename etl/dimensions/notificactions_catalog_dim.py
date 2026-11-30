@@ -3,7 +3,6 @@ from datetime import date, timedelta
 import pandas as pd
 from sqlalchemy import (
     Column,
-    Engine,
     Insert,
     Integer,
     MetaData,
@@ -16,15 +15,14 @@ from sqlalchemy import (
     update,
 )
 
-from utils.config import Config
-from utils.dimension_lookup import DimensionLookup
+from etl.base_etl import BaseETL
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 CRLF: str = "\r\n"
 
 
-class NotificationCatalogDim:
+class NotificationCatalogDim(BaseETL):
     # Mapping from DataFrame columns (lowercase from SQL) to DB columns
     COLUMN_MAPPING = {
         "Catalog": "katalogart",
@@ -32,12 +30,6 @@ class NotificationCatalogDim:
         "Code": "code",
         "CodeName": "kurztext",
     }
-
-    def __init__(self, con_dw: Engine, con_sap: Engine, lookup: DimensionLookup):
-        self._con_dw = con_dw
-        self._con_sap = con_sap
-        self._lookup = lookup
-        self._config = Config.get_instance()
 
     @error_handler
     def run(self):

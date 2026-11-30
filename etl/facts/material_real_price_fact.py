@@ -1,12 +1,12 @@
 import pandas as pd
 from sqlalchemy import text
 
-from etl.base_fact_etl import BaseFactETL
+from etl.base_etl import BaseETL
 from utils.error_handler import error_handler
 from utils.logger import Logger
 
 
-class MaterialRealPriceFactETL(BaseFactETL):
+class MaterialRealPriceFactETL(BaseETL):
     # Rename and select columns to match EWMTaskFact
     # Mapping: SAP Column -> Table Column
     COLUMN_MAPPING = {
