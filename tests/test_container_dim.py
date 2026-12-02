@@ -14,7 +14,7 @@ from sqlalchemy.exc import IntegrityError
 
 from utils.config import Config
 
-SOURCE_COLUMNS = ("COD_ENVASE", "DESCRIPCION", "MATNR", "CAPACIDAD", "MEINS")
+SOURCE_COLUMNS = ("COD_ENVASE", "DESCRIPCION", "MATNR", "CAPACIDAD", "MEINS", "PRODH")
 CAPACITY_LIMIT = Decimal("99999999999.9999")
 BASELINE_DATE = datetime(2000, 1, 1)
 INTEGRATION_FLAG = "T001_SQLSERVER_INTEGRATION"
@@ -28,6 +28,7 @@ def source_row(code="E1", **changes):
         "MATNR": "123",
         "CAPACIDAD": Decimal("1.2500"),
         "MEINS": "L",
+        "PRODH": None,
     } | changes
 
 

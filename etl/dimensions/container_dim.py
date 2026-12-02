@@ -2,7 +2,7 @@ import pandas as pd
 from sqlalchemy import (
     DECIMAL,
     Column,
-    Insert,
+    Integer,
     MetaData,
     String,
     Table,
@@ -31,46 +31,79 @@ class ContainerDim(BaseETL):
         results = results.rename(columns=self.COLUMN_MAPPING)
         final_cols = list(self.COLUMN_MAPPING.values())
 
-        # Define the table
-        metadata: MetaData = MetaData()
+        containers = results[final_cols].drop_duplicates().astype(object)
+        insert_records = containers.where(containers.notna(), None).to_dict(
+            orient="records"
+        )
+        hierarchy_records = self._hierarchy_records(results)
 
-        # Define ConsumptionFact Table
-        container_table: Table = Table(
+        metadata = MetaData()
+        container_table = Table(
             self._config.TABLE_CONTAINER_DIM,
             metadata,
-            Column("Code", String(10)),
-            Column("Description", String(100)),
-            Column("MaterialId", String(15)),
+            Column("Code", String(100)),
+            Column("Description", String(255)),
+            Column("MaterialId", Integer),
             Column("Capacity", DECIMAL(15, 4)),
-            Column("UnitId", String(10)),
+            Column("UnitId", String(5)),
         )
-
-        # Filter only existing columns
-        final_cols = [col for col in final_cols if col in results.columns]
-
-        insert_records = (
-            results[final_cols]
-            .where(pd.notnull(results), None)
-            .to_dict(orient="records")
+        hierarchy_table = Table(
+            self._config.TABLE_CONTAINER_HIERARCHY,
+            metadata,
+            Column("ContainerCode", String(100)),
+            Column("ProductHierarchyCode", String(200)),
+            Column("GammaId", Integer),
+            Column("DivisionId", Integer),
+            Column("FamilyId", Integer),
+            Column("SubFamilyId", Integer),
         )
-
-        stmt_delete = text(f"DELETE FROM {self._config.TABLE_CONTAINER_DIM} ")
-        stmt_insert: Insert = insert(container_table)
 
         with self._con_dw.begin() as conn:
-            conn.execute(stmt_delete)
+            conn.execute(hierarchy_table.delete())
+            conn.execute(container_table.delete())
             if insert_records:
-                Logger().info(
-                    f"Inserting {len(insert_records)} consumption ceco records."
-                )
-                conn.execute(stmt_insert, insert_records)
-        with self._con_dw.begin() as conn:
+                conn.execute(insert(container_table), insert_records)
+            if hierarchy_records:
+                conn.execute(insert(hierarchy_table), hierarchy_records)
             self._update_etl_info(conn, "process_containers")
+
+        Logger().info(
+            f"Loaded {len(insert_records)} containers and "
+            f"{len(hierarchy_records)} container hierarchy relations"
+        )
+
+    def _hierarchy_records(self, results: pd.DataFrame) -> list[dict]:
+        hierarchies = results[["Code", "prodh"]].rename(
+            columns={"Code": "ContainerCode", "prodh": "ProductHierarchyCode"}
+        )
+        hierarchies["ProductHierarchyCode"] = (
+            hierarchies["ProductHierarchyCode"].astype("string").str.strip()
+        )
+        hierarchies = hierarchies.loc[
+            hierarchies["ProductHierarchyCode"].fillna("").ne("")
+        ].drop_duplicates()
+        if hierarchies.empty:
+            return []
+
+        # The hierarchy maps use the same cumulative prefixes as MaterialDim.
+        codes = hierarchies["ProductHierarchyCode"]
+        for column, length, lookup in (
+            ("GammaId", 2, self._lookup.get_gamma_map()),
+            ("DivisionId", 5, self._lookup.get_division_map()),
+            ("FamilyId", 9, self._lookup.get_family_map()),
+            ("SubFamilyId", None, self._lookup.get_subfamily_map()),
+        ):
+            hierarchies[column] = (
+                codes.str.slice(stop=length).map(lookup).astype("Int64")
+            )
+
+        hierarchies = hierarchies.astype(object)
+        return hierarchies.where(hierarchies.notna(), None).to_dict(orient="records")
 
     def _extract(self) -> pd.DataFrame:
         return pd.read_sql(
             text(
-                "SELECT COD_ENVASE, DESCRIPCION, MATNR, CAPACIDAD, MEINS "
+                "SELECT COD_ENVASE, DESCRIPCION, MATNR, CAPACIDAD, MEINS, PRODH "
                 "FROM SAPSR3.ZCON_V_ENVASE"
             ),
             self._con_sap,
