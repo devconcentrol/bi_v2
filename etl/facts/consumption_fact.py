@@ -24,6 +24,7 @@ class ConsumptionFactETL(BaseETL):
         "menge": "Qty",
         "meins": "UnitId",
         "lgort": "WarehouseNumber",
+        "bwart": "MovementType",
     }
 
     @error_handler
@@ -42,7 +43,8 @@ class ConsumptionFactETL(BaseETL):
                                    MATNR,                                   
                                    MEINS,
                                    BUDAT_MKPF,
-                                   MENGE
+                                   MENGE,
+                                   BWART    
                             FROM SAPSR3.ZCON_V_CONSUMPTIONS                             
                             WHERE BUDAT_MKPF >= :cutoff_date_sap
                         """
@@ -74,6 +76,7 @@ class ConsumptionFactETL(BaseETL):
             Column("Qty", DECIMAL(15, 4)),
             Column("UnitId", String(10)),
             Column("WarehouseNumber", String(10)),
+            Column("MovementType", String(10)),
         )
 
         # Vectorized Date Parsing
