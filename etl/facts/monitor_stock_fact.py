@@ -112,6 +112,6 @@ class MonitorStockFactETL(BaseETL):
         with self._con_dw.begin() as conn:
             if insert_records:
                 Logger().info(f"Inserting {len(insert_records)} monitor stock records.")
-                conn.execute(stmt_insert_stock, insert_records)
+                conn.execute(stmt_insert_stock, insert_records)  # type: ignore
 
             self._update_etl_info(conn, "process_monitor_stock")

@@ -73,7 +73,6 @@ class SalesOpenOrdersFactETL(BaseETL):
                                CURRENCY_CONVERSION_RATE,
                                LPRIO
                         FROM SAPSR3.ZCON_V_OPEN_SALES_ORDERS
-                        WHERE VKORG = 1000                        
                         """
         results: pd.DataFrame = pd.read_sql(
             sql_get_open_orders, con=self._con_sap, dtype_backend="numpy_nullable"
